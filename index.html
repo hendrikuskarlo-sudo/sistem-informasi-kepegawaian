@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta
+    name="description"
+    content="Sistem Informasi Kepegawaian berbasis Supabase"
+  >
+  <title>Staffly — Sistem Informasi Kepegawaian</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+  <!-- Notifikasi aplikasi -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Halaman login -->
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand brand-auth">
+        <span class="brand-mark">S</span>
+        <span>staffly<span class="brand-dot">.</span></span>
+      </div>
+
+      <p class="eyebrow">SISTEM INFORMASI KEPEGAWAIAN</p>
+      <h1>Selamat datang</h1>
+      <p class="muted">Masuk untuk mengelola data pegawai.</p>
+
+      <form id="auth-form">
+        <label for="auth-email">Email</label>
+        <input
+          id="auth-email"
+          type="email"
+          placeholder="nama@email.com"
+          autocomplete="email"
+          required
+        >
+
+        <label for="auth-password">Password</label>
+        <input
+          id="auth-password"
+          type="password"
+          placeholder="Minimal 6 karakter"
+          minlength="6"
+          autocomplete="current-password"
+          required
+        >
+
+        <button class="button button-primary button-full" type="submit">
+          Masuk
+        </button>
+      </form>
+
+      <button id="register-button" class="text-button" type="button">
+        Belum punya akun? Daftar
+      </button>
+
+      <p class="auth-note">
+        Gunakan akun Supabase Authentication untuk masuk.
+      </p>
+    </div>
+  </section>
+
+  <!-- Aplikasi setelah login -->
+  <div id="app-screen" class="app-shell" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Staffly">
+        <span class="brand-mark">S</span>
+        <span>staffly<span class="brand-dot">.</span></span>
+      </a>
+
+      <div class="side-label">MENU UTAMA</div>
+
+      <button
+        class="side-link active"
+        type="button"
+        data-view-target="dashboard-view"
+      >
+        <span class="side-icon">▦</span>
+        Dashboard
+      </button>
+
+      <button
+        class="side-link"
+        type="button"
+        data-view-target="employees-view"
+      >
+        <span class="side-icon">♙</span>
+        Data Pegawai
+      </button>
+
+      <div class="sidebar-bottom">
+        <div class="profile-mini">
+          <div class="avatar" id="user-avatar">U</div>
+
+          <div class="profile-text">
+            <strong id="user-email">Pengguna</strong>
+            <span>Administrator</span>
+          </div>
+        </div>
+
+        <button id="logout-button" class="logout-button" type="button">
+          Keluar dari aplikasi
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- Tampilan Dashboard -->
+      <section class="view-panel" id="dashboard-view">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">WORKSPACE / KEPEGAWAIAN</p>
+            <h1>Dashboard</h1>
+          </div>
+
+          <div class="topbar-right">
+            <span class="status-pill">
+              <span></span>
+              Database terhubung
+            </span>
+            <div class="avatar avatar-top" id="top-avatar">U</div>
+          </div>
+        </header>
+
+        <section class="welcome-banner">
+          <div>
+            <p class="banner-kicker">RINGKASAN ORGANISASI</p>
+            <h2>Kelola tim Anda dengan lebih mudah.</h2>
+            <p>Data kepegawaian tersimpan terpusat di database Supabase.</p>
+
+            <button
+              class="button button-light dashboard-link"
+              type="button"
+              data-view-target="employees-view"
+            >
+              Buka Data Pegawai →
+            </button>
+          </div>
+
+          <div class="banner-art" aria-hidden="true">✦</div>
+        </section>
+
+        <section class="stats-grid" aria-label="Ringkasan pegawai">
+          <article class="stat-card">
+            <div class="stat-icon icon-purple">♙</div>
+            <p>Total Pegawai</p>
+            <strong id="stat-total">—</strong>
+            <span>Data terdaftar</span>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon icon-green">✓</div>
+            <p>Pegawai Aktif</p>
+            <strong id="stat-active">—</strong>
+            <span>Status aktif</span>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon icon-orange">▤</div>
+            <p>Departemen</p>
+            <strong id="stat-departments">—</strong>
+            <span>Departemen berbeda</span>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon icon-blue">⌕</div>
+            <p>Hasil Ditampilkan</p>
+            <strong id="stat-shown">—</strong>
+            <span>Sesuai pencarian</span>
+          </article>
+        </section>
+      </section>
+
+      <!-- Tampilan Data Pegawai -->
+      <section class="view-panel" id="employees-view" hidden>
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">WORKSPACE / KEPEGAWAIAN</p>
+            <h1>Data Pegawai</h1>
+          </div>
+
+          <div class="topbar-right">
+            <span class="status-pill">
+              <span></span>
+              Database terhubung
+            </span>
+            <div class="avatar avatar-top" id="employees-avatar">U</div>
+          </div>
+        </header>
+
+        <section class="table-card">
+          <div class="table-heading">
+            <div>
+              <p class="eyebrow">MANAJEMEN SDM</p>
+              <h2>Daftar Pegawai</h2>
+              <p class="muted">
+                Cari, tambah, ubah, atau hapus data pegawai.
+              </p>
+            </div>
+
+            <button
+              id="add-button"
+              class="button button-primary"
+              type="button"
+            >
+              <span>＋</span>
+              Tambah Pegawai
+            </button>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-wrap">
+              <span aria-hidden="true">⌕</span>
+              <input
+                id="search-input"
+                type="search"
+                placeholder="Cari nama, NIP, jabatan..."
+                aria-label="Cari pegawai"
+              >
+            </div>
+
+            <select id="department-filter" aria-label="Filter departemen">
+              <option value="">Semua departemen</option>
+            </select>
+
+            <select id="status-filter" aria-label="Filter status">
+              <option value="">Semua status</option>
+              <option value="Aktif">Aktif</option>
+              <option value="Cuti">Cuti</option>
+              <option value="Nonaktif">Nonaktif</option>
+            </select>
+          </div>
+
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>NIP</th>
+                  <th>Nama Pegawai</th>
+                  <th>Departemen</th>
+                  <th>Jabatan</th>
+                  <th>Email</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+
+              <tbody id="employee-table">
+                <tr>
+                  <td class="empty-cell" colspan="7">Memuat data...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <span id="table-count">Memuat data...</span>
+            <span>Data disimpan di Supabase</span>
+          </div>
+        </section>
+      </section>
+
+      <footer class="page-footer">
+        <span>Staffly · Sistem Informasi Kepegawaian</span>
+        <span>Proyek pembelajaran</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Dialog tambah dan edit pegawai -->
+  <dialog id="employee-dialog" class="employee-dialog">
+    <form id="employee-form">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">FORMULIR PEGAWAI</p>
+          <h2 id="dialog-title">Tambah Pegawai</h2>
+        </div>
+
+        <button
+          id="close-dialog"
+          class="icon-button"
+          type="button"
+          aria-label="Tutup formulir"
+        >
+          ×
+        </button>
+      </div>
+
+      <input id="employee-id" type="hidden">
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="nip">NIP</label>
+          <input
+            id="nip"
+            name="nip"
+            required
+            maxlength="30"
+            placeholder="Contoh: PG-0001"
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="nama">Nama lengkap</label>
+          <input
+            id="nama"
+            name="nama"
+            required
+            maxlength="100"
+            placeholder="Nama pegawai"
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="departemen">Departemen</label>
+          <input
+            id="departemen"
+            name="departemen"
+            required
+            maxlength="80"
+            placeholder="Contoh: HRD"
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="jabatan">Jabatan</label>
+          <input
+            id="jabatan"
+            name="jabatan"
+            required
+            maxlength="80"
+            placeholder="Contoh: Staf"
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            maxlength="150"
+            placeholder="nama@email.com"
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="status">Status</label>
+          <select id="status" name="status" required>
+            <option value="Aktif">Aktif</option>
+            <option value="Cuti">Cuti</option>
+            <option value="Nonaktif">Nonaktif</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <button
+          id="cancel-dialog"
+          class="button button-light"
+          type="button"
+        >
+          Batal
+        </button>
+
+        <button
+          id="save-button"
+          class="button button-primary"
+          type="submit"
+        >
+          Simpan Pegawai
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Urutan script penting: library, koneksi Supabase, lalu aplikasi -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
